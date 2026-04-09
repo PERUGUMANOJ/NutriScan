@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriScan - Clinical System</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Space+Grotesk:wght@300;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- LOGIN / SIGNUP -->
+    <section id="login-screen" class="full-screen flex-center standard-login-bg">
+        <div class="standard-login-card">
+            <div class="brand-center standard-brand">
+                <i class="fas fa-heart-pulse"></i>
+                <span>NutriScan</span>
+            </div>
+            <p class="login-subtitle">Sign in to your account</p>
+
+            <div class="auth-switch standard-switch">
+                <button class="switch-btn active" onclick="app.toggleAuth('login')" id="btn-login">Login</button>
+                <button class="switch-btn" onclick="app.toggleAuth('signup')" id="btn-signup">Sign Up</button>
+            </div>
+
+            <form id="login-form" class="auth-form">
+                <div class="input-group standard-input-group">
+                    <label>Email Address</label>
+                    <input type="email" id="login-id" required class="standard-input" placeholder="Enter your email">
+                </div>
+                <div class="input-group standard-input-group">
+                    <label>Password</label>
+                    <input type="password" id="login-pass" required class="standard-input" placeholder="••••••••">
+                </div>
+                <div class="form-options">
+                    <label class="remember-me"><input type="checkbox"> Remember me</label>
+                    <a href="#" class="forgot-pass">Forgot Password?</a>
+                </div>
+                <button type="submit" class="standard-btn primary-btn mt-3">Sign In</button>
+                <p class="error-msg" id="login-error"></p>
+            </form>
+
+            <form id="signup-form" class="auth-form" style="display: none;">
+                <div class="input-group standard-input-group">
+                    <label>Full Name</label>
+                    <input type="text" id="signup-fullname" required class="standard-input"
+                        placeholder="Enter your full name">
+                </div>
+                <div class="input-group standard-input-group">
+                    <label>Email Address</label>
+                    <input type="email" id="signup-email" required class="standard-input"
+                        placeholder="name@example.com">
+                </div>
+                <div class="form-row">
+                    <div class="input-group standard-input-group">
+                        <label>Password</label>
+                        <input type="password" id="signup-pass" required class="standard-input"
+                            placeholder="Create password">
+                    </div>
+                    <div class="input-group standard-input-group">
+                        <label>Confirm Password</label>
+                        <input type="password" id="signup-confirm" required class="standard-input"
+                            placeholder="Confirm password">
+                    </div>
+                </div>
+                <button type="submit" class="standard-btn primary-btn mt-2">Create Account</button>
+                <p class="error-msg" id="signup-error"></p>
+            </form>
+
+            <!-- DEBUG BUTTON -->
+            <div style="text-align:center; margin-top: 20px;">
+                <button onclick="localStorage.clear(); location.reload();" class="reset-data-link">Reset System
+                    Data</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN APPLICATION -->
+    <div id="app-screen" class="premium-dashboard" style="display: none;">
+        <nav class="sidebar modern-sidebar">
+            <div class="brand premium-brand"><i class="fas fa-heart-pulse"></i> <span>NutriScan</span></div>
+            <div class="nav-links">
+                <div class="nav-item active" onclick="app.switchTab('dashboard', this)" data-i18n="navDashboard"><i
+                        class="fas fa-chart-pie"></i> Overview</div>
+                <div class="nav-item" onclick="app.switchTab('screening', this)" data-i18n="navScreening"><i
+                        class="fas fa-user-doctor"></i> Patient Screening</div>
+                <div class="nav-item" onclick="app.switchTab('records', this)" data-i18n="navRecords"><i
+                        class="fas fa-file-medical"></i> Medical Records</div>
+                <div class="nav-item logout-item" onclick="app.logout()" data-i18n="navLogout"><i
+                        class="fas fa-sign-out-alt"></i> Logout</div>
+            </div>
+        </nav>
+        <main class="dashboard-main">
+            <header class="dashboard-header">
+                <div class="header-left">
+                    <button class="menu-toggle" onclick="app.toggleSidebar()"><i class="fas fa-bars"></i></button>
+                    <h1 class="page-title" id="pageTitle" data-i18n="overview">Community Health Overview</h1>
+                </div>
+                <div class="header-controls">
+                    <select id="lang-selector" class="modern-select" onchange="app.changeLanguage(this.value)">
+                        <option value="en">English</option>
+                        <option value="hi">हिंदी (Hindi)</option>
+                        <option value="te">తెలుగు (Telugu)</option>
+                        <option value="ta">தமிழ் (Tamil)</option>
+                    </select>
+                    <div class="user-profile modern-profile">
+                        <div class="avatar"><i class="fas fa-user-md"></i></div>
+                        <div class="user-info">
+                            <span class="user-name" id="display-username">Dr. Guest</span>
+                            <span class="user-role" data-i18n="doctor">Medical Officer</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                <section id="dashboard" class="tab-content active">
+                    <div class="stats-grid">
+                        <div class="stat-card cyan-card">
+                            <div class="stat-icon"><i class="fas fa-users"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-label" data-i18n="totalScreened">Total Screened</span>
+                                <h3 class="stat-value" id="stat-total">0</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card red-card">
+                            <div class="stat-icon"><i class="fas fa-triangle-exclamation"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-label" data-i18n="criticalCases">Critical Cases</span>
+                                <h3 class="stat-value" id="stat-critical">0</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card purple-card">
+                            <div class="stat-icon"><i class="fas fa-notes-medical"></i></div>
+                            <div class="stat-info">
+                                <span class="stat-label" data-i18n="atRisk">At Risk</span>
+                                <h3 class="stat-value" id="stat-risk">0</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel modern-panel full-width">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-list-check" style="color:var(--primary); margin-right:8px;"></i> <span
+                                    data-i18n="recentLogs">Recent Assessment Log</span></h3>
+                        </div>
+                        <div class="table-wrapper">
+                            <table id="live-table" class="modern-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="patientId">Patient ID</th>
+                                        <th data-i18n="name">Name</th>
+                                        <th data-i18n="diagnosis">Diagnosis</th>
+                                        <th data-i18n="status">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="screening" class="tab-content">
+                    <div class="scanner-layout">
+                        <div class="input-terminal modern-panel">
+                            <div class="form-header-premium">
+                                <i class="fas fa-clipboard-user"
+                                    style="color:#2563eb; margin-right:8px; font-size: 1.2rem;"></i>
+                                <span data-i18n="patientVitals">PATIENT VITALS ENTRY</span>
+                            </div>
+                            <form id="screening-form" class="premium-form">
+                                <div class="form-row">
+                                    <div class="input-group">
+                                        <label data-i18n="name">Patient Name</label>
+                                        <div class="input-with-icon">
+                                            <i class="fas fa-user-injured icon-left"></i>
+                                            <input type="text" id="p-name" required class="modern-input has-icon"
+                                                placeholder="Enter name">
+                                        </div>
+                                    </div>
+                                    <div class="input-group">
+                                        <label data-i18n="age">Age (Years)</label>
+                                        <div class="input-with-icon">
+                                            <i class="fas fa-calendar-alt icon-left"></i>
+                                            <input type="number" id="p-age" required class="modern-input has-icon"
+                                                placeholder="e.g. 34">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="input-group">
+                                        <label data-i18n="gender">Gender</label>
+                                        <div class="input-with-icon">
+                                            <i class="fas fa-venus-mars icon-left"></i>
+                                            <select id="p-gender" class="modern-input has-icon" required>
+                                                <option value="Male" data-i18n="male">Male</option>
+                                                <option value="Female" data-i18n="female">Female</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="input-group">
+                                        <label data-i18n="village">Village/Region</label>
+                                        <div class="input-with-icon">
+                                            <i class="fas fa-map-marker-alt icon-left"></i>
+                                            <input type="text" id="p-village" required class="modern-input has-icon"
+                                                placeholder="Enter location">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="input-group">
+                                        <label data-i18n="height">Height (cm)</label>
+                                        <div class="input-with-icon">
+                                            <i class="fas fa-ruler-vertical icon-left"></i>
+                                            <input type="number" id="p-height" required class="modern-input has-icon"
+                                                placeholder="e.g. 170" step="0.1">
+                                        </div>
+                                    </div>
+                                    <div class="input-group">
+                                        <label data-i18n="weight">Weight (kg)</label>
+                                        <div class="input-with-icon">
+                                            <i class="fas fa-weight scale icon-left"></i>
+                                            <input type="number" id="p-weight" step="0.1" required
+                                                class="modern-input has-icon" placeholder="e.g. 65">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="checkbox-group mt-3 premium-checkbox-group">
+                                    <label class="section-label" data-i18n="symptoms"><i class="fas fa-notes-medical"
+                                            style="color:var(--danger); margin-right:5px;"></i> Symptoms
+                                        Observed:</label>
+                                    <div class="symptoms-grid">
+                                        <label class="modern-check"><input type="checkbox" name="sym" value="Fatigue">
+                                            <span data-i18n="symFatigue">Fatigue</span>
+                                        </label>
+                                        <label class="modern-check"><input type="checkbox" name="sym" value="Swelling">
+                                            <span data-i18n="symSwelling">Edema (Swelling)</span>
+                                        </label>
+                                        <label class="modern-check"><input type="checkbox" name="sym"
+                                                value="LossAppetite">
+                                            <span data-i18n="symAppetite">Loss of Appetite</span>
+                                        </label>
+                                        <label class="modern-check"><input type="checkbox" name="sym"
+                                                value="FrequentIllness">
+                                            <span data-i18n="symIllness">Frequent Illness</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="input-group" style="margin-top: 20px;">
+                                    <label data-i18n="extraSymptoms">Other Symptoms (Optional)</label>
+                                    <div class="input-with-icon">
+                                        <i class="fas fa-comment-medical icon-left"></i>
+                                        <input type="text" id="p-extra" class="modern-input has-icon"
+                                            placeholder="E.g., Dizziness, Nausea...">
+                                    </div>
+                                </div>
+                                <button type="submit" class="primary-btn mt-4 full-width-btn pulse-btn">
+                                    <span class="btn-text" data-i18n="analyzeBtn">Analyze Patient Data</span>
+                                    <i class="fas fa-stethoscope ml-2"></i>
+                                </button>
+                            </form>
+                        </div>
+                        <div id="result-panel" class="result-display modern-panel hidden">
+                            <div class="result-content">
+                                <div class="result-header">
+                                    <h2 id="res-disease">PROCESSING...</h2>
+                                    <div id="res-badge" class="status-badge">CALC</div>
+                                </div>
+                                <div class="vitals-summary">
+                                    <div class="vital-card">
+                                        <span class="v-label" data-i18n="height">Height</span>
+                                        <span id="disp-height" class="v-value">--</span>
+                                    </div>
+                                    <div class="vital-card">
+                                        <span class="v-label" data-i18n="weight">Weight</span>
+                                        <span id="disp-weight" class="v-value">--</span>
+                                    </div>
+                                </div>
+                                <div class="alert-range" id="res-range"></div>
+                                <div class="clinical-box">
+                                    <h4 data-i18n="clinicalFindings"><i class="fas fa-microscope text-primary"></i>
+                                        Clinical Findings</h4>
+                                    <p id="res-desc" class="text-muted">Analyzing patient data...</p>
+                                </div>
+                                <div class="protocol-box">
+                                    <h4 data-i18n="dietaryProtocol"><i class="fas fa-utensils text-success"></i> Dietary
+                                        Protocol</h4>
+                                    <div id="res-diet" class="protocol-content"></div>
+                                    <p class="timeline-text" id="res-timeline"></p>
+                                </div>
+                                <button type="button" class="secondary-btn outline-btn mt-4 full-width-btn"
+                                    onclick="app.resetForm()" data-i18n="newPatient">Process New Patient</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="records" class="tab-content">
+                    <div class="modern-panel full-width">
+                        <div class="panel-header flex-between">
+                            <div>
+                                <h3><i class="fas fa-database text-primary"></i> <span data-i18n="database">Patient
+                                        Database</span></h3>
+                            </div>
+                            <button type="button" onclick="app.wipeData()" class="danger-btn outline-btn btn-sm"><i
+                                    class="fas fa-trash-alt mr-1"></i> <span data-i18n="purge">Purge
+                                    Data</span></button>
+                        </div>
+                        <div class="table-wrapper">
+                            <table id="archive-table" class="modern-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="idRef">ID_REF</th>
+                                        <th data-i18n="date">Date</th>
+                                        <th data-i18n="name">Name</th>
+                                        <th data-i18n="village">Village</th>
+                                        <th data-i18n="diagnosis">Diagnosis</th>
+                                        <th data-i18n="action">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
